@@ -138,7 +138,7 @@
     "chart.js": "^4.5.1",
     "eslint": "^10.12.0",
     "git-cliff": "^2.14.2",
-    "glob": "^13.0.6",
+    "glob": "^14.0.6",
     "mocha": "^11.8.0",
     "mocha-junit-reporter": "^2.2.1",
     "mocha-multi-reporters": "^1.5.2",
