@@ -22,7 +22,9 @@ Run GitHub Actions workflows locally using [act](https://github.com/nektos/act) 
 
 ## Overview
 
-Workspace Tasks automatically discovers all GitHub Actions workflow files in `.github/workflows/*.yml` and exposes them as runnable tasks. Each workflow appears with its individual jobs and supported trigger events.
+Workspace Tasks automatically discovers all GitHub Actions workflow files and exposes them as runnable tasks. Each workflow appears with its individual jobs and supported trigger events.
+
+GitHub Action tasks are discovered based on workflow files located in `.github/workflows/`, `.forgejo/workflows/`, and `.gitea/workflows/` directories.
 
 ### Task Tree Structure
 
