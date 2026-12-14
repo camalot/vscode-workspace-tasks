@@ -169,6 +169,11 @@ suite('TaskFilesService Test Suite', () => {
         assert.strictEqual(service.shouldIgnore(fileUri), true, 'Should ignore .git by default');
     });
 
+    test('shouldIgnore - Ignores the workspace pnpm store by default', () => {
+        const fileUri = vscode.Uri.joinPath(workspaceRoot, '.pnpm-store/v11/package.json');
+        assert.strictEqual(service.shouldIgnore(fileUri), true);
+    });
+
     test('shouldIgnore - Respects workspaceTasks.exclude configuration', async function() {
         this.timeout(60000);
         // Create file that should correspond to new exclude rule
@@ -400,6 +405,78 @@ ignore.me
         assert.strictEqual(hasMatch1, true, 'Should find match1.json');
         assert.strictEqual(hasMatch2, true, 'Should find match2.json');
         assert.strictEqual(hasIgnore, false, 'Should ignore ignore.me');
+    });
+
+    test('cache and uncovered searches pass built-in, configured and local exclusions to VS Code', async function() {
+        this.timeout(60000);
+        const ignoreFile = await createFile('search-excludes/.tasksignore', 'private/\n/root-only/\n');
+        await createFile('search-excludes/private/hidden.json');
+        await createFile('search-excludes/root-only/hidden.json');
+        const visible = await createFile('search-excludes/visible.json');
+        await waitForIgnoreFile(ignoreFile);
+        await waitForFilesIndexed('**/search-excludes/**/*.json', 3);
+        mockConfigValues['exclude'] = ['**/configured/**'];
+        await fireConfigChange('workspaceTasks.exclude');
+        await waitForIgnoreFile(ignoreFile);
+
+        const originalFindFiles = vscode.workspace.findFiles;
+        const calls: Array<{ pattern: string; exclude: string | undefined }> = [];
+        (vscode.workspace as any).findFiles = async (pattern: string, exclude?: string) => {
+            calls.push({ pattern, exclude });
+            return originalFindFiles(pattern, exclude);
+        };
+        try {
+            const cachedPattern = '**/search-excludes/**/*.json';
+            const dynamicPattern = '**/search-excludes/**/visible.json';
+            service.registerPatterns([cachedPattern]);
+            const cached = await service.findFiles([cachedPattern]);
+            const dynamic = await service.findFiles([dynamicPattern]);
+            assert.deepStrictEqual(cached.map((uri) => uri.fsPath), [visible.fsPath]);
+            assert.deepStrictEqual(dynamic.map((uri) => uri.fsPath), [visible.fsPath]);
+
+            for (const pattern of [cachedPattern, dynamicPattern]) {
+                const exclude = calls.find((call) => call.pattern === pattern)?.exclude;
+                assert.ok(typeof exclude === 'string');
+                assert.ok(exclude.startsWith('{') && exclude.endsWith('}'));
+                assert.ok(exclude.includes('**/node_modules/**'));
+                assert.ok(exclude.includes('**/.vscode-test/**'));
+                assert.ok(exclude.includes('**/vendor/bundle/**'));
+                assert.ok(exclude.includes('.pnpm-store/**'));
+                assert.ok(exclude.includes('**/configured/**'));
+                const relative = vscode.workspace.asRelativePath(testFolder, false).replace(/\\/g, '/');
+                assert.ok(exclude.includes(`${relative}/search-excludes/**/private/**`));
+                assert.ok(exclude.includes(`${relative}/search-excludes/root-only/**`));
+            }
+        } finally {
+            (vscode.workspace as any).findFiles = originalFindFiles;
+        }
+    });
+
+    test('search exclusions preserve negated file and task rules', async () => {
+        const ignoreFile = await createFile('search-rescue/.tasksignore', 'blocked/\n!blocked/keep.json\n');
+        await waitForIgnoreFile(ignoreFile);
+        const originalFindFiles = vscode.workspace.findFiles;
+        let exclude = '';
+        (vscode.workspace as any).findFiles = async (pattern: string, excluded?: string) => {
+            if (!pattern.includes('.tasksignore')) { exclude = excluded ?? ''; }
+            return [];
+        };
+        try {
+            await service.findFiles(['**/search-rescue/*.json']);
+            assert.ok(exclude.includes('**/node_modules/**'));
+            assert.ok(!exclude.includes('search-rescue/**/blocked/**'));
+
+            await vscode.workspace.fs.writeFile(ignoreFile, Buffer.from(
+                'blocked/\n!blocked/keep.json@build\n!node_modules/pkg/package.json@build\n',
+            ));
+            await waitForIgnoreFile(ignoreFile);
+            await service.findFiles(['**/search-rescue/*.json']);
+            assert.ok(!exclude.includes('search-rescue/**/blocked/**'));
+            assert.ok(!exclude.includes('**/node_modules/**'), 'task-level negation can rescue a default-excluded file');
+            assert.ok(exclude.includes('**/.git/**'), 'unrelated defaults remain excluded');
+        } finally {
+            (vscode.workspace as any).findFiles = originalFindFiles;
+        }
     });
 
     test('Integration - findFiles includes file rescued by task-level negation from glob pattern', async function() {
@@ -1475,7 +1552,11 @@ package.json@build`;
             ]);
 
             assert.strictEqual(findFilesCalls.length, 1, 'Concurrent uncovered queries should still coalesce');
-            assert.strictEqual(capturedExcludeGlob, '**/vendor/**', 'Only common exclude should be forwarded to VS Code query');
+            assert.ok(typeof capturedExcludeGlob === 'string');
+            assert.ok(capturedExcludeGlob.includes('**/vendor/**'), 'Common exclude should be forwarded to VS Code');
+            assert.ok(capturedExcludeGlob.includes('**/node_modules/**'), 'Built-in excludes should be forwarded');
+            assert.ok(!capturedExcludeGlob.includes('**/tmp/**'));
+            assert.ok(!capturedExcludeGlob.includes('**/cache/**'));
             assert.ok(!r1.some(u => u.fsPath === uriB.fsPath), 'First request should exclude vendor path');
             assert.ok(!r2.some(u => u.fsPath === uriB.fsPath), 'Second request should exclude vendor path');
             assert.ok(r1.some(u => u.fsPath === uriA.fsPath), 'First request should keep non-excluded path');

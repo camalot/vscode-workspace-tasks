@@ -359,7 +359,9 @@ suite('Glob Pattern Constants Test Suite', () => {
       'repo/node_modules/left-pad/index.js',
       'repo/.git/config',
       'repo/__pycache__/module.cpython-313.pyc',
+      'repo/.vscode-test/fixtures/x.txt',
       'repo/vendor/bundle/ruby/3.3.0/gems/a.rb',
+      '.pnpm-store/v11/package.json',
     ];
     const shouldNotMatch = [
       'repo/src/node_module/index.js',

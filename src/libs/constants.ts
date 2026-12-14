@@ -15,7 +15,7 @@ const constants: Record<string, any> = {
 
   DEFAULT_TASK_GROUP_SEPARATOR: '',
 
-  GLOB_GLOBAL_EXCLUDE: '**/node_modules/**,**/.git/**,**/__pycache__/**,**/vendor/bundle/**,.pnpm-store/**',
+  GLOB_GLOBAL_EXCLUDE: '**/node_modules/**,**/.git/**,**/__pycache__/**,**/.vscode-test/**,**/vendor/bundle/**,.pnpm-store/**',
   GLOB_EXTENSIONLESS_EXCLUDE: '**/node_modules/**,**/.git/**,**/.venv/**,**/dist/**,**/out/**,**/build/**,**/coverage/**,**/.vscode/**,**/.vscode-test/**,**/vendor/bundle/**,.pnpm-store/**',
   GLOB_SHELL_EXCLUDE: '**/.venv/**',
 
@@ -120,7 +120,15 @@ const constants: Record<string, any> = {
   // - .github/workflows/ci.yaml
   // - .github/workflows/release.yml
   // - .github/workflows/release.yaml
-  GLOB_GITHUB_ACTIONS: '**/.github/workflows/*.{yml,yaml}',
+  // - .forgejo/workflows/ci.yml
+  // - .forgejo/workflows/ci.yaml
+  // - .forgejo/workflows/release.yml
+  // - .forgejo/workflows/release.yaml
+  // - .gitea/workflows/ci.yml
+  // - .gitea/workflows/ci.yaml
+  // - .gitea/workflows/release.yml
+  // - .gitea/workflows/release.yaml
+  GLOB_GITHUB_ACTIONS: '**/.{github,forgejo,gitea}/workflows/*.{yml,yaml}',
   // should match:
   // - .gitlab-ci.yml
   // - .gitlab-ci.yaml
