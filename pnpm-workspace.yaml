@@ -6,6 +6,7 @@ minimumReleaseAgeExclude:
   - prettier@3.8.5
   - webpack-cli@7.1.0
   - webpack@5.108.1
+  - glob@15.0.5
 shamefullyHoist: true
 
 # minimumReleaseAge: 10080 # 7 days in minutes
