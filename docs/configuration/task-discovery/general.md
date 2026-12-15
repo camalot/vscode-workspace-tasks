@@ -28,6 +28,7 @@ nav_order: 1
 | **Scope:** | `resource` |
 
 Glob patterns for files and directories to exclude from task discovery. Any file matching one of these patterns is ignored by all task providers. This is useful for excluding large or generated directories that do not contain tasks.
+Simple exclusions are also passed to VS Code's file search when safe; complex rules and negations are evaluated after the search.
 
 **Example:**
 
