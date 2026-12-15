@@ -479,6 +479,65 @@ ignore.me
         }
     });
 
+    test('search exclusions omit ambiguous configured patterns', async () => {
+        mockConfigValues['exclude'] = ['**/cache*/', '**/*.tmp', '/root-only/'];
+        await fireConfigChange('workspaceTasks.exclude');
+
+        const originalFindFiles = vscode.workspace.findFiles;
+        let exclude = '';
+        (vscode.workspace as any).findFiles = async (pattern: string, excluded?: string) => {
+            if (!pattern.includes('.tasksignore')) { exclude = excluded ?? ''; }
+            return [];
+        };
+        try {
+            await service.findFiles(['**/search-excludes/**/*.json']);
+            assert.ok(!exclude.includes('cache*'));
+            assert.ok(!exclude.includes('*.tmp'));
+            assert.ok(exclude.includes('root-only/**'));
+        } finally {
+            (vscode.workspace as any).findFiles = originalFindFiles;
+        }
+    });
+
+    test('negated configured exclusions disable VS Code prefiltering', async () => {
+        mockConfigValues['exclude'] = ['**/dist/**', '!**/dist/keep/**'];
+        await fireConfigChange('workspaceTasks.exclude');
+
+        const originalFindFiles = vscode.workspace.findFiles;
+        let exclude: string | undefined;
+        (vscode.workspace as any).findFiles = async (pattern: string, excluded?: string) => {
+            if (!pattern.includes('.tasksignore')) { exclude = excluded; }
+            return [];
+        };
+        try {
+            await service.findFiles(['**/search-excludes/**/*.json']);
+            assert.strictEqual(exclude, '');
+        } finally {
+            (vscode.workspace as any).findFiles = originalFindFiles;
+        }
+    });
+
+    test('wildcard task negation prevents unsafe local search exclusion', async () => {
+        const ignoreFile = await createFile(
+            'search-wildcard-rescue/.tasksignore',
+            'blocked/\n!blocked/*/package.json@build\n',
+        );
+        await waitForIgnoreFile(ignoreFile);
+
+        const originalFindFiles = vscode.workspace.findFiles;
+        let exclude = '';
+        (vscode.workspace as any).findFiles = async (pattern: string, excluded?: string) => {
+            if (!pattern.includes('.tasksignore')) { exclude = excluded ?? ''; }
+            return [];
+        };
+        try {
+            await service.findFiles(['**/search-wildcard-rescue/**/*.json']);
+            assert.ok(!exclude.includes('search-wildcard-rescue/**/blocked/**'));
+        } finally {
+            (vscode.workspace as any).findFiles = originalFindFiles;
+        }
+    });
+
     test('Integration - findFiles includes file rescued by task-level negation from glob pattern', async function() {
         this.timeout(60000);
 
