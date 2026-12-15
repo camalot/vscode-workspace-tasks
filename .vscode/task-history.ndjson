@@ -256,3 +256,4 @@
 {"id":"1792470004012889","taskName":"npm: compile","taskSource":"Workspace","scope":"workspace","definitionType":"npm","startTime":1792470004012,"status":"Success","endTime":1792470070428,"exitCode":0,"duration":66416}
 {"id":"1792470222629059","taskName":"test","taskSource":"pnpm","scope":"2","definitionType":"pnpm","startTime":1792470222629,"status":"Success","definitionPath":"/workspace/package.json","endTime":1792470728806,"exitCode":0,"duration":506177}
 {"id":"1797225194920633","taskName":"npm: compile","taskSource":"Workspace","scope":"workspace","definitionType":"npm","startTime":1797225194920,"status":"Success","endTime":1797225331861,"exitCode":0,"duration":136941}
+{"id":"1797351416637319","taskName":"test:coverage","taskSource":"pnpm","scope":"2","definitionType":"pnpm","startTime":1797351416637,"status":"Success","definitionPath":"/workspace/package.json","endTime":1797352001283,"exitCode":0,"duration":584646}
