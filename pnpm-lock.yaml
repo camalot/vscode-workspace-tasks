@@ -244,7 +244,7 @@ importers:
         specifier: ~26.6.12
         version: 26.6.12
       '@types/vscode':
-        specifier: ^1.150.0
+        specifier: ^1.25.0
         version: 1.150.0
       '@typescript-eslint/eslint-plugin':
         specifier: ^8.75.0
