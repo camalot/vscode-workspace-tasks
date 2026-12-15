@@ -281,5 +281,6 @@
   "workspaceTasks.groups.taskSeparatorIsRegex": true,
   "workspaceTasks.groups.taskSeparator": "[:\\/]",
   "workspaceTasks.groups.useParentFolder": true,
-  "npm.packageManager": "pnpm"
+  "npm.packageManager": "pnpm",
+  "python-envs.defaultEnvManager": "ms-python.python:system"
 }

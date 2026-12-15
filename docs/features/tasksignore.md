@@ -30,11 +30,14 @@ This helps keep your task list focused on relevant tasks by filtering out unwant
 - **Hierarchical Application**: Ignore files are evaluated from the workspace root down to the file location
 - **Gitignore Syntax**: Uses standard gitignore pattern matching rules
 - **Automatic Reload**: Changes to `.tasksignore` files are automatically detected and applied
+- **Search exclusions**: Simple file and directory rules are passed to VS Code's file search when they can be applied safely. Complex rules, negations, and local rules in multi-root workspaces are checked after the search to preserve their matching and re-inclusion behavior.
 - **Smart Defaults**: The extension always ignores certain directories regardless of `.tasksignore` settings:
   - `**/node_modules/**`
   - `**/.git/**`
   - `**/.vscode-test/**`
   - `**/__pycache__/**`
+  - `**/vendor/bundle/**`
+  - `.pnpm-store/**` (at the workspace root)
 
 ## File Format
 

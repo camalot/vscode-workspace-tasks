@@ -57,6 +57,8 @@ A powerful Visual Studio Code extension that automatically discovers, organizes,
 - **🎯 Smart Organization** - Hierarchical tree view organized by workspace, task type, and file
 - **🔀 Drag & Drop** - Reorder tasks in compound tasks (queues) with drag and drop
 - **[🎭 GitHub Actions Support ↗](https://camalot.github.io/vscode-workspace-tasks/task-types/github-actions.html)** - Run GitHub Actions workflows locally with [act](https://github.com/nektos/act)
+  - **🪐 Forgejo Actions Support** - Run Forgejo Actions workflows locally with [act](https://github.com/nektos/act)
+  - **🪐 Gitea Actions Support** - Run Gitea Actions workflows locally with [act](https://github.com/nektos/act)
 - **[⭕ CircleCI Support ↗](https://camalot.github.io/vscode-workspace-tasks/task-types/devops/circleci.html)** - Run CircleCI jobs locally and execute workflows sequentially via the CircleCI CLI
 - **[🪣 Bitbucket Pipelines Support ↗](https://camalot.github.io/vscode-workspace-tasks/task-types/devops/bitbucket-pipelines.html)** - Run Bitbucket Pipelines locally via `pipeline-runner`
 - **[📝 Custom Tasks ↗](https://camalot.github.io/vscode-workspace-tasks/features/custom-workspace-tasks.html)** - Define reusable task templates with dynamic inputs

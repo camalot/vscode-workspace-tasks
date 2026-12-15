@@ -19,7 +19,29 @@ interface TaskIgnoreRule {
 interface IgnoreFile {
   folderUri: vscode.Uri;
   ig: ignore.Ignore; // ignore instance
+  fileRules: string[];
   taskRules: TaskIgnoreRule[];
+}
+
+const defaultExcludes: string[] = constants.GLOB_GLOBAL_EXCLUDE.split(',');
+
+function combineExcludes(patterns: string[]): string {
+  const expanded = [...new Set(patterns.flatMap((pattern) => micromatch.braces(pattern, { expand: true })))];
+  return expanded.length === 1 ? expanded[0] : `{${expanded.join(',')}}`;
+}
+
+function searchExcludesForRule(rule: string, prefix: string): string[] {
+  // Only translate gitignore patterns whose meaning is unambiguous in VS Code globs.
+  if (!/^\/?(?:\*\*\/)?[\w.-]+(?:\/[\w.-]+)*(?:\/\*\*|\/)?$/.test(rule)) {
+    return [];
+  }
+  const anchored = rule.startsWith('/');
+  const recursive = rule.startsWith('**/');
+  const directoryOnly = rule.endsWith('/') || rule.endsWith('/**');
+  const body = rule.replace(/^\//, '').replace(/\/\*\*$/, '').replace(/\/$/, '').replace(/^\*\*\//, '');
+  const hasSlash = body.includes('/');
+  const base = [prefix, recursive || (!anchored && !hasSlash) ? '**' : '', body].filter(Boolean).join('/');
+  return directoryOnly ? [`${base}/**`] : [base, `${base}/**`];
 }
 
 function parseIgnoreLines(lines: string[]): {
@@ -65,7 +87,7 @@ function parseIgnoreLines(lines: string[]): {
 export class TaskFilesService {
   private static instance: TaskFilesService;
   private globalIgnore: ignore.Ignore;
-  private ignoreList: string[] = [];
+  private ignoreList: string[] = [...defaultExcludes];
   private lastExcludes: string[] = []; // tracks last-applied exclude list to suppress no-op config events
   private ignoreFiles: IgnoreFile[] = [];
   private configWatcher?: vscode.Disposable;
@@ -174,7 +196,7 @@ export class TaskFilesService {
         : expandedPatterns[0];
 
     try {
-      const raw = await vscode.workspace.findFiles(combinedPattern);
+      const raw = await vscode.workspace.findFiles(combinedPattern, this.getSearchExcludeGlob());
       const depthFiltered = this.filterByDepth(raw);
 
       const result = new Set<string>();
@@ -239,6 +261,61 @@ export class TaskFilesService {
         this.registerPatterns(provider.getFilePatterns());
       }
     }
+  }
+
+  private canSearchExclude(rule: string, folder?: vscode.Uri): boolean {
+    const matcher = ignore().add(rule.toLowerCase());
+    for (const file of this.ignoreFiles) {
+      for (const taskRule of file.taskRules) {
+        if (!taskRule.negated) {
+          continue;
+        }
+        // A wildcard rescue can overlap an exclusion in ways that cannot be
+        // established from a single path, so leave that rule to the second pass.
+        if (!/^[\w.-]+(?:\/[\w.-]+)*$/.test(taskRule.filePattern)) {
+          return false;
+        }
+        const base = folder ?? vscode.workspace.getWorkspaceFolder(file.folderUri)?.uri;
+        if (!base) {
+          return false;
+        }
+        const rescuedPath = this.normalizePathForComparison(path.join(file.folderUri.fsPath, taskRule.filePattern));
+        const relative = this.getRelativePathIfInside(this.normalizePathForComparison(base.fsPath), rescuedPath);
+        if (relative && matcher.ignores(relative)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  private getSearchExcludeGlob(extraExcludes: string[] = []): string {
+    const excludes = [...extraExcludes];
+    const configured = this.ignoreList.slice(defaultExcludes.length);
+
+    if (!configured.some((rule) => rule.startsWith('!'))) {
+      excludes.push(...defaultExcludes.filter((rule) => this.canSearchExclude(rule)));
+      excludes.push(...configured.filter((rule) => this.canSearchExclude(rule))
+        .flatMap((rule) => searchExcludesForRule(rule, '')));
+    }
+
+    const folders = vscode.workspace.workspaceFolders;
+    if (folders?.length === 1) {
+      for (const file of this.ignoreFiles) {
+        if (file.fileRules.some((rule) => rule.startsWith('!'))) {
+          continue;
+        }
+        const relative = path.relative(folders[0].uri.fsPath, file.folderUri.fsPath).replace(/\\/g, '/');
+        if (relative === '..' || relative.startsWith('../') || path.isAbsolute(relative) ||
+            /[*?[\]{},]/.test(relative)) {
+          continue;
+        }
+        excludes.push(...file.fileRules.filter((rule) => this.canSearchExclude(rule, file.folderUri))
+          .flatMap((rule) => searchExcludesForRule(rule, relative)));
+      }
+    }
+
+    return excludes.length > 0 ? combineExcludes(excludes) : '';
   }
 
   public async findFiles(pattern: string[], exclude?: string[]): Promise<vscode.Uri[]> {
@@ -334,15 +411,13 @@ export class TaskFilesService {
 
     const combinedPattern =
       allPatterns.length > 1 ? `{${allPatterns.join(',')}}` : allPatterns[0];
-    const excludeGlob = commonExcludes.length > 0 ? commonExcludes.join(',') : undefined;
-
     void (async () => {
       try {
         if (this.context) {
           await this.syncIgnoreFiles();
         }
 
-        const uris = await vscode.workspace.findFiles(combinedPattern, excludeGlob);
+        const uris = await vscode.workspace.findFiles(combinedPattern, this.getSearchExcludeGlob(commonExcludes));
         const depthFiltered = this.filterByDepth(uris);
         const accepted: vscode.Uri[] = [];
         for (const uri of depthFiltered) {
@@ -412,7 +487,7 @@ export class TaskFilesService {
 
     let files: vscode.Uri[] = [];
     try {
-      files = await vscode.workspace.findFiles('**/.tasksignore', '{**/node_modules/**,**/.git/**,**/.vscode-test/**}');
+      files = await vscode.workspace.findFiles('**/.tasksignore', combineExcludes(defaultExcludes));
     } catch {
 
     }
@@ -489,7 +564,7 @@ export class TaskFilesService {
     this.initialScanFired = false;
     this.ignoreFiles = [];
     this.globalIgnore = ignore();
-    this.ignoreList = [];
+    this.ignoreList = [...defaultExcludes];
     this.lastExcludes = [];
   }
 
@@ -497,26 +572,17 @@ export class TaskFilesService {
     this.context = context;
     this.globalIgnore = ignore();
     this.ignoreFiles = [];
-    this.ignoreList = [];
+    this.ignoreList = [...defaultExcludes];
     this.lastExcludes = [];
     clearTimeout(this._saveDebounceTimer);
     this._saveDebounceTimer = undefined;
     this._pendingProviderTypes.clear();
 
+    this.globalIgnore.add(defaultExcludes);
     // Add patterns from extension configuration (workspaceTasks.exclude)
     try {
       const config = vscode.workspace.getConfiguration('workspaceTasks');
       const excludes = config.get<string[]>('exclude', []);
-      this.globalIgnore.add('**/node_modules/**'); // Always ignore node_modules
-      this.ignoreList.push('**/node_modules/**');
-      this.globalIgnore.add('**/.git/**'); // Always ignore .git
-      this.ignoreList.push('**/.git/**');
-      this.globalIgnore.add('**/__pycache__/**'); // Always ignore __pycache__
-      this.ignoreList.push('**/__pycache__/**');
-      this.globalIgnore.add('**/.vscode-test/**');
-      this.ignoreList.push('**/.vscode-test/**');
-      this.globalIgnore.add('**/vendor/bundle/**'); // Always ignore vendor/bundle
-      this.ignoreList.push('**/vendor/bundle/**');
 
       if (Array.isArray(excludes) && excludes.length > 0) {
         this.globalIgnore.add(excludes);
@@ -528,7 +594,7 @@ export class TaskFilesService {
     }
 
     // Find all .tasksignore files in the workspace
-      const files = await vscode.workspace.findFiles('**/.tasksignore', this.ignoreList.join(','));
+    const files = await vscode.workspace.findFiles('**/.tasksignore', combineExcludes(defaultExcludes));
     for (const file of files) {
       await this.loadIgnoreFile(file);
     }
@@ -685,6 +751,7 @@ export class TaskFilesService {
       this.ignoreFiles.push({
         folderUri: vscode.Uri.file(path.dirname(uri.fsPath)),
         ig: ig,
+        fileRules,
         taskRules: taskRules,
       });
     } catch (e) {
