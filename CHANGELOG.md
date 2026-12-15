@@ -1,4 +1,66 @@
 
+## [v1.14.8](https://github.com/camalot/vscode-workspace-tasks/releases/tag/vv1.14.8) - 2026-12-15
+
+### 🐛 BUG FIXES
+
+#### _GENERAL_
+
+- Ensure taskfile supported no matter the case of the file ()[#317](https://github.com/camalot/vscode-workspace-tasks/issues/317)  [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+- Ensure taskfile supported no matter the case of the file [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+- Initial task-file scan calls findFiles() without excludes, exhausting extension host memory in pnpm workspaces [#324](https://github.com/camalot/vscode-workspace-tasks/issues/324)  [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+- GitHub Action workflows are now discovered in .github|.gitea|.forgejo directories [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+- Update the @types/vscode to match the expected engine version [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+- Use correct @types/vscode tied to the base version for extension -[@camalot](https://github.com/camalot)
+
+
+### 🧪 TESTING
+
+#### _GENERAL_
+
+- Added tests around the search-exclusion [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+
+### ⚙️ MISCELLANEOUS TASKS
+
+#### _GENERAL_
+
+- Update package manager settings [#317](https://github.com/camalot/vscode-workspace-tasks/pull/317) -[@camalot](https://github.com/camalot)
+
+- Add taskrc.yml to vscodeignore -[@camalot](https://github.com/camalot)
+
+
+## GitHub
+
+### 💛 Contributors
+
+
+- [@camalot](https://github.com/camalot)
+## 📈 Commit Statistics
+
+
+- `9` commits contributed to the release.
+- `0` days have passed between the first and last commit.
+- `9` commits parsed as conventional.
+- `2` linked issues detected in commits.
+  - [#317](https://github.com/camalot/vscode-workspace-tasks/issues/317) (referenced 1 time)
+  - [#324](https://github.com/camalot/vscode-workspace-tasks/issues/324) (referenced 1 time)
+- `57` days  have passed between releases.
+
+
+![Statistics](https://quickchart.io/chart?c={type:'bar',data:{labels:['Commits','Contributors','Days%20Between%20Commits','Conventional%20Commits','Referenced%20Links','Days%20Since%20Last%20Release'],datasets:[{label:'Release',data:[9,1,0,9,2,57]}]}})
+
+
+
+---
+
+
+**Full Changelog**: https://github.com/camalot/vscode-workspace-tasks/compare/v1.14.7...v1.14.8
+
 ## [v1.14.7](https://github.com/camalot/vscode-workspace-tasks/releases/tag/vv1.14.7) - 2026-10-19
 
 ### 🐛 BUG FIXES
