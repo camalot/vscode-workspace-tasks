@@ -3,8 +3,8 @@
 {: .table table-dark table-striped }
 | Constant | Pattern | Should Match Examples |
 | --- | --- | --- |
-| <code>GLOB_GLOBAL_EXCLUDE</code> | <code>**/node_modules/**,**/.git/**,**/__pycache__/**,**/vendor/bundle/**</code> |  |
-| <code>GLOB_EXTENSIONLESS_EXCLUDE</code> | <code>**/node_modules/**,**/.git/**,**/.venv/**,**/dist/**,**/out/**,**/build/**,**/coverage/**,**/.vscode/**,**/.vscode-test/**,**/vendor/bundle/**</code> |  |
+| <code>GLOB_GLOBAL_EXCLUDE</code> | <code>**/node_modules/**,**/.git/**,**/__pycache__/**,**/.vscode-test/**,**/vendor/bundle/**,.pnpm-store/**</code> |  |
+| <code>GLOB_EXTENSIONLESS_EXCLUDE</code> | <code>**/node_modules/**,**/.git/**,**/.venv/**,**/dist/**,**/out/**,**/build/**,**/coverage/**,**/.vscode/**,**/.vscode-test/**,**/vendor/bundle/**,.pnpm-store/**</code> |  |
 | <code>GLOB_SHELL_EXCLUDE</code> | <code>**/.venv/**</code> |  |
 | <code>GLOB_ANT</code> | <code>**/*.xml</code> | <code>build.xml</code> |
 | <code>GLOB_CARGO_MAKE</code> | <code>**/*.toml</code> | <code>any *.toml file (cargo-make can use arbitrary TOML task definition files)</code> |
@@ -21,7 +21,7 @@
 | <code>GLOB_PNPM</code> | <code>**/package.{json,yaml,yml}</code> | <code>package.yaml</code><br><code>package.yml</code><br><code>package.json</code> |
 | <code>GLOB_PERL</code> | <code>**/*.pl</code> | <code>foo.pl</code> |
 | <code>GLOB_COMPOSER</code> | <code>**/composer.json</code> | <code>composer.json</code> |
-| <code>GLOB_GITHUB_ACTIONS</code> | <code>**/.github/workflows/*.{yml,yaml}</code> | <code>.github/workflows/ci.yml</code><br><code>.github/workflows/ci.yaml</code><br><code>.github/workflows/release.yml</code><br><code>.github/workflows/release.yaml</code> |
+| <code>GLOB_GITHUB_ACTIONS</code> | <code>**/.{github,forgejo,gitea}/workflows/*.{yml,yaml}</code> | <code>.github/workflows/ci.yml</code><br><code>.github/workflows/ci.yaml</code><br><code>.github/workflows/release.yml</code><br><code>.github/workflows/release.yaml</code><br><code>.forgejo/workflows/ci.yml</code><br><code>.forgejo/workflows/ci.yaml</code><br><code>.forgejo/workflows/release.yml</code><br><code>.forgejo/workflows/release.yaml</code><br><code>.gitea/workflows/ci.yml</code><br><code>.gitea/workflows/ci.yaml</code><br><code>.gitea/workflows/release.yml</code><br><code>.gitea/workflows/release.yaml</code> |
 | <code>GLOB_GITLAB_CI</code> | <code>**/.gitlab-ci.{yml,yaml}</code> | <code>.gitlab-ci.yml</code><br><code>.gitlab-ci.yaml</code> |
 | <code>GLOB_CIRCLECI</code> | <code>**/.circleci/config.{yml,yaml}</code> | <code>.circleci/config.yml</code><br><code>.circleci/config.yaml</code> |
 | <code>GLOB_BITBUCKET_PIPELINES</code> | <code>**/bitbucket-pipelines.yml</code> | <code>bitbucket-pipelines.yml</code> |

@@ -33,7 +33,7 @@ has_children: true
 | --- | --- | --- |
 | **[Docker](https://www.docker.com/)** | `**/Dockerfile*` | Container build tasks |
 | **[Docker Compose](https://docs.docker.com/compose/)** | `**/docker-compose.{yml,yaml}` | Service orchestration |
-| **[GitHub Actions](https://github.com/features/actions)** | `**/.github/workflows/*.{yml,yaml}` | CI/CD workflows via [act](https://github.com/nektos/act) |
+| **[GitHub Actions](https://github.com/features/actions)** | `**/.{github,forgejo,gitea}/workflows/*.{yml,yaml}` | CI/CD workflows via [act](https://github.com/nektos/act) |
 | **[CircleCI](https://circleci.com/docs/)** | `**/.circleci/config.{yml,yaml}` / `user-defined` | CI/CD jobs via CircleCI CLI; workflows run sequentially locally |
 | **[GitLab CI](https://docs.gitlab.com/ee/ci/)** | `**/.gitlab-ci.{yml,yaml}` / `user-defined` | CI/CD workflows via GitLab CI |
 | **[Bitbucket Pipelines](https://bitbucket.org/product/features/pipelines)** | `**/bitbucket-pipelines.{yml,yaml}` / `user-defined` | CI/CD workflows via Bitbucket Pipelines |

@@ -258,3 +258,4 @@
 {"id":"1797225194920633","taskName":"npm: compile","taskSource":"Workspace","scope":"workspace","definitionType":"npm","startTime":1797225194920,"status":"Success","endTime":1797225331861,"exitCode":0,"duration":136941}
 {"id":"1797351416637319","taskName":"test:coverage","taskSource":"pnpm","scope":"2","definitionType":"pnpm","startTime":1797351416637,"status":"Success","definitionPath":"/workspace/package.json","endTime":1797352001283,"exitCode":0,"duration":584646}
 {"id":"1797353070601627","taskName":"package:vsix","taskSource":"pnpm","scope":"2","definitionType":"pnpm","startTime":1797353070601,"status":"Success","definitionPath":"/workspace/package.json","endTime":1797353498115,"exitCode":0,"duration":427514}
+{"id":"1797444602246002","taskName":"scripts/generate-glob-patterns.js","taskSource":"shell","scope":"2","definitionType":"shell","startTime":1797444602246,"status":"Success","endTime":1797444602840,"exitCode":0,"duration":594}
